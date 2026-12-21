@@ -27,7 +27,7 @@ A lightweight **Tuition Fee App** built with **Google Apps Script** and **Google
 ### 1. Main Dashboard
 Displays key monthly metrics at a glance—**Active Students**, **Charges This Month**, **Verified Collections**, **Outstanding Arrears**, and **Pending Verifications**—along with an **Annual Charges vs Verified Collections Performance** bar chart filterable by month, year, and class.
 
-![Admin Dashboard](https://github.com/seing931/tuition-fee-app/blob/main/img/Admin%20Dashboard.jpg?raw=true)
+![Admin Dashboard](https://github.com/seing931/tuition-fee-app/blob/main/img/Admin%20Dashboard.png?raw=true)
 
 ---
 
