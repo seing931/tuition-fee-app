@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS-DASH-01 | Tuition Fee Admin Portal</title>
+  <!-- Google Fonts: Poppins & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Outline Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js for Monthly Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-peach: #FFF9F5;
+      --card-white: #FFFFFF;
+      --dark-plum: #331E36;
+      --plum-muted: #6E5871;
+      --coral-red: #FF5A5F;
+      --coral-soft: #FFEBEB;
+      --border-soft: #F3E6DF;
+      --shadow-soft: 0 10px 28px -6px rgba(51, 30, 54, 0.06);
+
+      /* 5 Sorbet KPI Gradients */
+      --grad-pink: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 100%);
+      --grad-yellow: linear-gradient(135deg, #F6D365 0%, #FDA085 100%);
+      --grad-mint: linear-gradient(135deg, #84FAB0 0%, #8FD3F4 100%);
+      --grad-peach: linear-gradient(135deg, #FFECD2 0%, #FCB69F 100%);
+      --grad-sky: linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-peach);
+      color: var(--dark-plum);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Poppins', sans-serif;
+      color: var(--dark-plum);
+    }
+
+    /* Fixed Left Sidebar (Desktop) & Drawer (Mobile/Tablet) */
+    .sidebar {
+      width: 268px;
+      background: var(--card-white);
+      border-right: 1px solid var(--border-soft);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      transition: transform 0.3s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 10px 24px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 20px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--coral-red);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 14px;
+      color: var(--plum-muted);
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-peach);
+      color: var(--dark-plum);
+    }
+
+    .nav-btn.active {
+      background: var(--coral-red);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 6px 16px -4px rgba(255, 90, 95, 0.45);
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(51, 30, 54, 0.35);
+      z-index: 35;
+    }
+
+    /* Main Content */
+    .main-wrapper {
+      flex: 1;
+      margin-left: 268px;
+      padding: 24px 32px;
+      max-width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      color: var(--dark-plum);
+    }
+
+    /* Bento Cards & KPI Grid */
+    .card {
+      background: var(--card-white);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(243, 230, 223, 0.7);
+      margin-bottom: 22px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      border-radius: 20px;
+      padding: 20px;
+      color: var(--dark-plum);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+    }
+
+    .kpi-pink { background: var(--grad-pink); }
+    .kpi-yellow { background: var(--grad-yellow); }
+    .kpi-mint { background: var(--grad-mint); }
+    .kpi-peach { background: var(--grad-peach); }
+    .kpi-sky { background: var(--grad-sky); }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.85;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-family: 'Poppins', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    /* Forms, Buttons, Filters */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: #FFFDFC;
+      color: var(--dark-plum);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--coral-red);
+      box-shadow: 0 0 0 3px rgba(255, 90, 95, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary { background: var(--coral-red); color: #fff; }
+    .btn-secondary { background: var(--bg-peach); color: var(--dark-plum); border: 1px solid var(--border-soft); }
+    .btn-mint { background: #2EC4B6; color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 10px; }
+
+    /* Tables */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      color: var(--plum-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid #FAF2EE;
+      vertical-align: middle;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-paid { background: #DCFCE7; color: #166534; }
+    .badge-pending { background: #FEF3C7; color: #92400E; }
+    .badge-unpaid { background: #FFE4E6; color: #9F1239; }
+    .badge-archived { background: #F1F5F9; color: #475569; }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--dark-plum);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 14px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.18);
+      z-index: 100;
+      display: none;
+      max-width: 380px;
+      font-size: 14px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(51, 30, 54, 0.45);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-box {
+      background: var(--card-white);
+      border-radius: 24px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 40px rgba(51, 30, 54, 0.2);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; }
+
+    .section-view { display: none; }
+    .section-view.active { display: block; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .drawer-backdrop.open { display: block; }
+      .main-wrapper { margin-left: 0; padding: 18px; }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleSidebar(false)"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar" aria-label="Main Admin Navigation">
+    <div class="brand">
+      <div class="brand-badge">CS</div>
+      <div>
+        <div class="font-heading" style="font-size: 15px; font-weight: 700;">Tuition Fee System</div>
+        <div style="font-size: 12px; color: var(--plum-muted);">Admin Portal</div>
+      </div>
+    </div>
+
+    <ul class="nav-list">
+      <li><button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><i data-lucide="layout-grid" size="18"></i> Dashboard</button></li>
+      <li><button class="nav-btn" data-tab="receipts" onclick="switchTab('receipts')"><i data-lucide="file-check-2" size="18"></i> Receipt Verification</button></li>
+      <li><button class="nav-btn" data-tab="fees" onclick="switchTab('fees')"><i data-lucide="receipt" size="18"></i> Monthly Fees</button></li>
+      <li><button class="nav-btn" data-tab="students" onclick="switchTab('students')"><i data-lucide="users" size="18"></i> Students & Access Codes</button></li>
+      <li><button class="nav-btn" data-tab="classes" onclick="switchTab('classes')"><i data-lucide="book-open" size="18"></i> Class Management</button></li>
+      <li><button class="nav-btn" data-tab="enrollments" onclick="switchTab('enrollments')"><i data-lucide="user-plus" size="18"></i> Class Enrollments</button></li>
+      <li><button class="nav-btn" data-tab="reports" onclick="switchTab('reports')"><i data-lucide="bar-chart-3" size="18"></i> Reports & CSV</button></li>
+      <li><button class="nav-btn" data-tab="audit" onclick="switchTab('audit')"><i data-lucide="shield-check" size="18"></i> Audit Logs</button></li>
+      <li><button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><i data-lucide="settings" size="18"></i> Bank Settings</button></li>
+    </ul>
+
+    <div style="padding-top: 16px; border-top: 1px solid var(--border-soft); font-size: 12px; color: var(--plum-muted);">
+      <div id="adminEmailDisplay">Loading session...</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main-wrapper">
+    <header class="topbar">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Open Menu">
+          <i data-lucide="menu" size="20"></i>
+        </button>
+        <div>
+          <h1 id="pageTitle" style="font-size: 22px;">Main Dashboard</h1>
+          <p style="font-size: 13px; color: var(--plum-muted);" id="centerNameSubtitle">Tuition Fee Management System</p>
+        </div>
+      </div>
+
+      <!-- Global Filters -->
+      <div class="filter-bar">
+        <select id="filterMonth" aria-label="Select Month" onchange="refreshDashboard()"></select>
+        <select id="filterYear" aria-label="Select Year" onchange="refreshDashboard()"></select>
+        <select id="filterClass" aria-label="Select Class" onchange="refreshDashboard()">
+          <option value="ALL">All Classes</option>
+        </select>
+        <button class="btn btn-secondary" onclick="refreshDashboard()" id="btnRefreshGlobal">
+          <i data-lucide="refresh-cw" size="16"></i> Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="section-view active">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-pink">
+          <div class="kpi-label">Active Students <i data-lucide="users" size="18"></i></div>
+          <div class="kpi-value" id="kpiStudents">0</div>
+        </div>
+
+        <div class="kpi-card kpi-yellow">
+          <div class="kpi-label">Charges This Month <i data-lucide="wallet" size="18"></i></div>
+          <div class="kpi-value" id="kpiCharge">RM 0.00</div>
+        </div>
+
+        <div class="kpi-card kpi-mint">
+          <div class="kpi-label">Verified Collections <i data-lucide="check-circle-2" size="18"></i></div>
+          <div class="kpi-value" id="kpiVerified">RM 0.00</div>
+        </div>
+
+        <div class="kpi-card kpi-peach">
+          <div class="kpi-label">Outstanding Arrears <i data-lucide="alert-circle" size="18"></i></div>
+          <div class="kpi-value" id="kpiArrears">RM 0.00</div>
+        </div>
+
+        <div class="kpi-card kpi-sky">
+          <div class="kpi-label">Pending Verifications <i data-lucide="clock" size="18"></i></div>
+          <div class="kpi-value" id="kpiPending">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h2 style="font-size: 17px;">Annual Charges vs Verified Collections Performance</h2>
+        </div>
+        <div style="height: 300px; width: 100%;">
+          <canvas id="monthlyChartCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: RECEIPT VERIFICATION -->
+    <section id="view-receipts" class="section-view">
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px;">
+          <h2 style="font-size: 18px;">Payment Receipt Verification</h2>
+          <select id="receiptStatusFilter" onchange="loadReceipts()">
+            <option value="PENDING">Pending Verification</option>
+            <option value="VERIFIED">Verified</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="ALL">All Receipts</option>
+          </select>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Submission Date</th>
+                <th>Student</th>
+                <th>Class / Period</th>
+                <th>Amount (RM)</th>
+                <th>Reference</th>
+                <th>Receipt File</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="receiptsTableBody">
+              <tr><td colspan="8">Loading receipts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MONTHLY FEES -->
+    <section id="view-fees" class="section-view">
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px;">
+          <div>
+            <h2 style="font-size: 18px;">Monthly Fee Records</h2>
+            <p style="font-size: 13px; color: var(--plum-muted);">Formula: Balance = Charge - Verified Payment. The system prevents duplicate student + class + month records.</p>
+          </div>
+
+          <button class="btn btn-primary" id="btnGenerateFees" onclick="triggerGenerateFees()">
+            <i data-lucide="sparkles" size="16"></i> Generate Fees for Selected Month
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Period</th>
+                <th>Charge (RM)</th>
+                <th>Verified (RM)</th>
+                <th>Balance (RM)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="feesTableBody">
+              <tr><td colspan="7">Loading fee records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: STUDENTS -->
+    <section id="view-students" class="section-view">
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px;">
+          <h2 style="font-size: 18px;">Student Directory & Access Codes</h2>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <input type="text" id="studentSearchInput" placeholder="Search name / NRIC..." onkeyup="if(event.key==='Enter') loadStudents()">
+            <button class="btn btn-secondary" onclick="loadStudents()">Search</button>
+            <button class="btn btn-primary" onclick="openStudentModal()">+ Add New Student</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>NRIC</th>
+                <th>Guardian</th>
+                <th>Phone Number</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: CLASSES -->
+    <section id="view-classes" class="section-view">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+          <h2 style="font-size: 18px;">Tuition Class List</h2>
+          <button class="btn btn-primary" onclick="openClassModal()">+ Add Class</button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Class Name</th>
+                <th>Subject</th>
+                <th>Monthly Fee (RM)</th>
+                <th>Schedule</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="classesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: ENROLLMENTS -->
+    <section id="view-enrollments" class="section-view">
+      <div class="card">
+        <h2 style="font-size: 18px; margin-bottom: 14px;">Enroll Student in a Class</h2>
+
+        <form onsubmit="submitEnrollment(event)" class="filter-bar" style="margin-bottom: 22px;">
+          <select id="enrStudentSelect" required><option value="">-- Select Active Student --</option></select>
+          <select id="enrClassSelect" required><option value="">-- Select Active Class --</option></select>
+          <input type="date" id="enrStartDate" required>
+          <button type="submit" class="btn btn-primary" id="btnSaveEnr">Enroll Student</button>
+        </form>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>NRIC</th>
+                <th>Class</th>
+                <th>Fee (RM)</th>
+                <th>Start Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="enrollmentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: CSV REPORTS -->
+    <section id="view-reports" class="section-view">
+      <div class="card">
+        <h2 style="font-size: 18px; margin-bottom: 10px;">Export Financial Reports (CSV)</h2>
+
+        <p style="font-size: 14px; color: var(--plum-muted); margin-bottom: 18px;">
+          Download comprehensive reports of fees, verified collections, and outstanding arrears based on the Month, Year, and Class filters above.
+        </p>
+
+        <button class="btn btn-primary" id="btnExportCsv" onclick="downloadCsvReport()">
+          <i data-lucide="download" size="16"></i> Download CSV File Now
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 8: AUDIT LOGS -->
+    <section id="view-audit" class="section-view">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h2 style="font-size: 18px;">Security Audit Logs (Latest 100)</h2>
+          <button class="btn btn-secondary btn-sm" onclick="loadAuditLogs()">Refresh</button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Target</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 9: BANK SETTINGS -->
+    <section id="view-settings" class="section-view">
+      <div class="card" style="max-width: 600px;">
+        <h2 style="font-size: 18px; margin-bottom: 14px;">Bank & Tuition Centre Information Settings</h2>
+
+        <p style="font-size: 13px; color: var(--plum-muted); margin-bottom: 18px;">
+          This information will be dynamically displayed to parents in the Parent Portal for manual payments / DuitNow.
+        </p>
+
+        <form onsubmit="saveSettingsForm(event)">
+          <div class="form-group">
+            <label>Tuition Centre Name</label>
+            <input type="text" id="setCenterName" required>
+          </div>
+
+          <div class="form-group">
+            <label>Bank Name</label>
+            <input type="text" id="setBankName" placeholder="Example: Maybank / CIMB / Bank Islam" required>
+          </div>
+
+          <div class="form-group">
+            <label>Bank Account Number</label>
+            <input type="text" id="setBankAccNo" required>
+          </div>
+
+          <div class="form-group">
+            <label>Account Holder Name</label>
+            <input type="text" id="setBankAccName" required>
+          </div>
+
+          <div class="form-group">
+            <label>Google Drive DuitNow QR File ID (Optional)</label>
+            <input type="text" id="setQrFileId" placeholder="Example: 1A2B3C4D5E...">
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btnSaveSettings">Save Settings</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CLASS -->
+  <div class="modal-overlay" id="classModal">
+    <div class="modal-box">
+      <h3 id="classModalTitle" style="margin-bottom: 16px;">Add New Class</h3>
+
+      <form onsubmit="submitClassForm(event)">
+        <input type="hidden" id="clsId">
+
+        <div class="form-group">
+          <label>Class Name</label>
+          <input type="text" id="clsName" placeholder="e.g. Form 4 Mathematics (Group A)" required>
+        </div>
+
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" id="clsSubject" placeholder="e.g. Mathematics" required>
+        </div>
+
+        <div class="form-group">
+          <label>Monthly Fee (RM)</label>
+          <input type="number" id="clsFee" step="0.01" min="0" required>
+        </div>
+
+        <div class="form-group">
+          <label>Class Schedule</label>
+          <input type="text" id="clsSchedule" placeholder="e.g. Saturday 9:00 AM - 11:00 AM" required>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('classModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitClass">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: STUDENT -->
+  <div class="modal-overlay" id="studentModal">
+    <div class="modal-box">
+      <h3 id="studentModalTitle" style="margin-bottom: 16px;">Register New Student</h3>
+
+      <form onsubmit="submitStudentForm(event)">
+        <input type="hidden" id="stuId">
+
+        <div class="form-group">
+          <label>Student NRIC (12 digits without hyphens)</label>
+          <input type="text" id="stuNric" pattern="[0-9]{12}" maxlength="12" placeholder="090512105544" required>
+        </div>
+
+        <div class="form-group">
+          <label>Student Full Name</label>
+          <input type="text" id="stuName" required>
+        </div>
+
+        <div class="form-group">
+          <label>Guardian Name</label>
+          <input type="text" id="stuGuardian" required>
+        </div>
+
+        <div class="form-group">
+          <label>Guardian Phone Number</label>
+          <input type="text" id="stuPhone" placeholder="0123456789" required>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('studentModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitStudent">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ONE-TIME ACCESS CODE DISPLAY -->
+  <div class="modal-overlay" id="accessCodeModal">
+    <div class="modal-box" style="text-align: center;">
+      <div style="width: 52px; height: 52px; border-radius: 16px; background: var(--coral-soft); color: var(--coral-red); display: grid; place-items: center; margin: 0 auto 14px;">
+        <i data-lucide="key-round" size="26"></i>
+      </div>
+
+      <h3 style="margin-bottom: 8px;">Parent Access Code Generated</h3>
+
+      <p style="font-size: 13px; color: var(--plum-muted); margin-bottom: 16px;">
+        Please copy this code and provide it to the parent or guardian. For security reasons, this code is not stored in plain text and cannot be viewed again.
+      </p>
+
+      <div style="background: var(--bg-peach); border: 1px dashed var(--coral-red); padding: 16px; border-radius: 14px; margin-bottom: 18px;">
+        <div style="font-size: 12px; color: var(--plum-muted);" id="codeStudentInfo"></div>
+        <div style="font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: 3px; color: var(--coral-red); margin-top: 4px;" id="generatedCodeText"></div>
+      </div>
+
+      <button class="btn btn-primary" style="width: 100%;" onclick="closeModal('accessCodeModal')">I Have Copied This Code</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <script>
+    let chartInstance = null;
+    let cachedClasses = [];
+    let cachedStudents = [];
+
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April',
+      'May', 'June', 'July', 'August',
+      'September', 'October', 'November', 'December'
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initFilterControls();
+      refreshDashboard();
+    });
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.style.background = isError ? '#9F1239' : '#331E36';
+      el.style.display = 'block';
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 4200);
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+    }
+
+    function initFilterControls() {
+      const now = new Date();
+      const mSel = document.getElementById('filterMonth');
+      const ySel = document.getElementById('filterYear');
+
+      MONTH_NAMES.forEach((name, idx) => {
+        const opt = new Option(name, idx + 1);
+        if (idx === now.getMonth()) opt.selected = true;
+        mSel.add(opt);
+      });
+
+      const curYear = now.getFullYear();
+
+      for (let y = curYear - 1; y <= curYear + 1; y++) {
+        const opt = new Option(y, y);
+        if (y === curYear) opt.selected = true;
+        ySel.add(opt);
+      }
+
+      document.getElementById('enrStartDate').value = now.toISOString().slice(0, 10);
+    }
+
+    function getActiveFilters() {
+      return {
+        month: Number(document.getElementById('filterMonth').value),
+        year: Number(document.getElementById('filterYear').value),
+        classId: document.getElementById('filterClass').value
+      };
+    }
+
+    function switchTab(tabKey) {
+      toggleSidebar(false);
+
+      document.querySelectorAll('.nav-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.tab === tabKey)
+      );
+
+      document.querySelectorAll('.section-view').forEach(s =>
+        s.classList.remove('active')
+      );
+
+      document.getElementById('view-' + tabKey).classList.add('active');
+
+      const titles = {
+        dashboard: 'Main Dashboard',
+        receipts: 'Receipt Review & Verification',
+        fees: 'Monthly Fee Management',
+        students: 'Student Directory & Access Codes',
+        classes: 'Tuition Class Management',
+        enrollments: 'Student Class Enrollments',
+        reports: 'Financial Reports & CSV Export',
+        audit: 'Security Audit Logs',
+        settings: 'Bank & Tuition Centre Settings'
+      };
+
+      document.getElementById('pageTitle').textContent = titles[tabKey] || 'Admin Portal';
+
+      if (tabKey === 'receipts') loadReceipts();
+      if (tabKey === 'fees') loadFees();
+      if (tabKey === 'students') loadStudents();
+      if (tabKey === 'classes') renderClassesTable();
+      if (tabKey === 'enrollments') loadEnrollmentsView();
+      if (tabKey === 'audit') loadAuditLogs();
+    }
+
+    function refreshDashboard() {
+      const btn = document.getElementById('btnRefreshGlobal');
+      btn.disabled = true;
+
+      const filters = getActiveFilters();
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+
+          document.getElementById('adminEmailDisplay').textContent = res.adminEmail;
+
+          if (res.settings.TUITION_CENTER_NAME) {
+            document.getElementById('centerNameSubtitle').textContent =
+              res.settings.TUITION_CENTER_NAME;
+          }
+
+          // Populate Settings Form
+          document.getElementById('setCenterName').value =
+            res.settings.TUITION_CENTER_NAME || '';
+
+          document.getElementById('setBankName').value =
+            res.settings.BANK_NAME || '';
+
+          document.getElementById('setBankAccNo').value =
+            res.settings.BANK_ACCOUNT_NO || '';
+
+          document.getElementById('setBankAccName').value =
+            res.settings.BANK_ACCOUNT_NAME || '';
+
+          document.getElementById('setQrFileId').value =
+            res.settings.DUITNOW_QR_FILE_ID || '';
+
+          // Update Class Filter List
+          cachedClasses = res.classes || [];
+
+          const classSel = document.getElementById('filterClass');
+          const prevVal = classSel.value;
+
+          classSel.innerHTML = '<option value="ALL">All Classes</option>';
+
+          cachedClasses.forEach(c => {
+            classSel.add(new Option(c.class_name, c.class_id));
+          });
+
+          classSel.value = prevVal || 'ALL';
+
+          // Update 5 KPI Cards
+          document.getElementById('kpiStudents').textContent =
+            res.kpis.activeStudents;
+
+          document.getElementById('kpiCharge').textContent =
+            formatRM(res.kpis.monthlyCharge);
+
+          document.getElementById('kpiVerified').textContent =
+            formatRM(res.kpis.verifiedCollection);
+
+          document.getElementById('kpiArrears').textContent =
+            formatRM(res.kpis.outstandingArrears);
+
+          document.getElementById('kpiPending').textContent =
+            res.kpis.pendingVerifications;
+
+          renderMonthlyChart(res.monthlyChart);
+
+          // Refresh the active tab if it is not the dashboard
+          const activeTab =
+            document.querySelector('.nav-btn.active').dataset.tab;
+
+          if (activeTab === 'fees') loadFees();
+          if (activeTab === 'classes') renderClassesTable();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showToast(err.message, true);
+        })
+        .adminGetBootstrapData(filters);
+    }
+
+    function renderMonthlyChart(data) {
+      const ctx = document.getElementById('monthlyChartCanvas').getContext('2d');
+
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+
+          datasets: [
+            {
+              label: 'Billed Charges (RM)',
+              data: data.map(d => d.charge),
+              backgroundColor: '#FDA085',
+              borderRadius: 8
+            },
+            {
+              label: 'Verified Collections (RM)',
+              data: data.map(d => d.paid),
+              backgroundColor: '#2EC4B6',
+              borderRadius: 8
+            }
+          ]
+        },
+
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' }
+          },
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    /* --- CLASSES --- */
+
+    function renderClassesTable() {
+      const tbody = document.getElementById('classesTableBody');
+
+      if (!cachedClasses.length) {
+        tbody.innerHTML =
+          '<tr><td colspan="6">No classes have been registered yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = cachedClasses.map(c => `
+        <tr>
+          <td><strong>${escapeHtml(c.class_name)}</strong></td>
+          <td>${escapeHtml(c.subject)}</td>
+          <td>RM ${Number(c.monthly_fee).toFixed(2)}</td>
+          <td>${escapeHtml(c.schedule)}</td>
+          <td>
+            <span class="badge ${c.status === 'ACTIVE' ? 'badge-paid' : 'badge-archived'}">
+              ${c.status === 'ACTIVE' ? 'Active' : 'Archived'}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-secondary btn-sm" onclick='openClassModal(${JSON.stringify(c)})'>Edit</button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleArchiveClass('${c.class_id}')">
+              ${c.status === 'ACTIVE' ? 'Archive' : 'Activate'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openClassModal(cls = null) {
+      document.getElementById('classModalTitle').textContent =
+        cls ? 'Update Class' : 'Add New Class';
+
+      document.getElementById('clsId').value =
+        cls ? cls.class_id : '';
+
+      document.getElementById('clsName').value =
+        cls ? cls.class_name : '';
+
+      document.getElementById('clsSubject').value =
+        cls ? cls.subject : '';
+
+      document.getElementById('clsFee').value =
+        cls ? cls.monthly_fee : '';
+
+      document.getElementById('clsSchedule').value =
+        cls ? cls.schedule : '';
+
+      document.getElementById('classModal').style.display = 'grid';
+    }
+
+    function submitClassForm(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById('btnSubmitClass');
+      btn.disabled = true;
+
+      const payload = {
+        class_id: document.getElementById('clsId').value,
+        class_name: document.getElementById('clsName').value,
+        subject: document.getElementById('clsSubject').value,
+        monthly_fee: Number(document.getElementById('clsFee').value),
+        schedule: document.getElementById('clsSchedule').value
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          closeModal('classModal');
+          showToast(res.message);
+          refreshDashboard();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showToast(err.message, true);
+        })
+        .adminSaveClass(payload);
+    }
+
+    function toggleArchiveClass(classId) {
+      if (!confirm('Change the archive status of this class?')) return;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          showToast(res.message);
+          refreshDashboard();
+        })
+        .withFailureHandler(err => showToast(err.message, true))
+        .adminArchiveClass(classId);
+    }
+
+    /* --- STUDENTS --- */
+
+    function loadStudents() {
+      const q = document.getElementById('studentSearchInput').value;
+      const tbody = document.getElementById('studentsTableBody');
+
+      tbody.innerHTML =
+        '<tr><td colspan="6">Searching student records...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(list => {
+          cachedStudents = list;
+
+          if (!list.length) {
+            tbody.innerHTML =
+              '<tr><td colspan="6">No student records found.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = list.map(s => `
+            <tr>
+              <td><strong>${escapeHtml(s.full_name)}</strong></td>
+              <td>${escapeHtml(s.nric)}</td>
+              <td>${escapeHtml(s.guardian_name)}</td>
+              <td>${escapeHtml(s.guardian_phone)}</td>
+              <td>
+                <span class="badge ${s.status === 'ACTIVE' ? 'badge-paid' : 'badge-archived'}">
+                  ${s.status === 'ACTIVE' ? 'Active' : 'Archived'}
+                </span>
+              </td>
+              <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" onclick='openStudentModal(${JSON.stringify(s)})'>Edit</button>
+                <button class="btn btn-secondary btn-sm" onclick="resetStudentCode('${s.student_id}')">Reset Code</button>
+                <button class="btn btn-secondary btn-sm" onclick="toggleArchiveStudent('${s.student_id}')">
+                  ${s.status === 'ACTIVE' ? 'Archive' : 'Activate'}
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        })
+        .withFailureHandler(err => showToast(err.message, true))
+        .adminGetStudents(q);
+    }
+
+    function openStudentModal(stu = null) {
+      document.getElementById('studentModalTitle').textContent =
+        stu ? 'Update Student Information' : 'Register New Student';
+
+      document.getElementById('stuId').value =
+        stu ? stu.student_id : '';
+
+      document.getElementById('stuNric').value =
+        stu ? stu.nric : '';
+
+      document.getElementById('stuName').value =
+        stu ? stu.full_name : '';
+
+      document.getElementById('stuGuardian').value =
+        stu ? stu.guardian_name : '';
+
+      document.getElementById('stuPhone').value =
+        stu ? stu.guardian_phone : '';
+
+      document.getElementById('studentModal').style.display = 'grid';
+    }
+
+    function submitStudentForm(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById('btnSubmitStudent');
+      btn.disabled = true;
+
+      const payload = {
+        student_id: document.getElementById('stuId').value,
+        nric: document.getElementById('stuNric').value,
+        full_name: document.getElementById('stuName').value,
+        guardian_name: document.getElementById('stuGuardian').value,
+        guardian_phone: document.getElementById('stuPhone').value
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          closeModal('studentModal');
+          showToast(res.message);
+          loadStudents();
+          refreshDashboard();
+
+          if (res.generatedAccessCode) {
+            showAccessCodeModal(
+              res.studentName,
+              res.nric,
+              res.generatedAccessCode
+            );
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showToast(err.message, true);
+        })
+        .adminSaveStudent(payload);
+    }
+
+    function resetStudentCode(studentId) {
+      if (!confirm('Generate a new Parent Access Code? The old code will be invalidated immediately.')) return;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          showAccessCodeModal(
+            res.studentName,
+            res.nric,
+            res.generatedAccessCode
+          );
+        })
+        .withFailureHandler(err => showToast(err.message, true))
+        .adminResetAccessCode(studentId);
+    }
+
+    function toggleArchiveStudent(studentId) {
+      if (!confirm('Change the archive status of this student?')) return;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          showToast(res.message);
+          loadStudents();
+          refreshDashboard();
+        })
+        .withFailureHandler(err => showToast(err.message, true))
+        .adminArchiveStudent(studentId);
+    }
+
+    function showAccessCodeModal(name, nric, code) {
+      document.getElementById('codeStudentInfo').textContent =
+        `${name} (${nric})`;
+
+      document.getElementById('generatedCodeText').textContent = code;
+
+      document.getElementById('accessCodeModal').style.display = 'grid';
+    }
+
+    /* --- ENROLLMENTS --- */
+
+    function loadEnrollmentsView() {
+
+      // Load active students and classes into dropdown lists
+      google.script.run.withSuccessHandler(students => {
+        const sSel = document.getElementById('enrStudentSelect');
+
+        sSel.innerHTML =
+          '<option value="">-- Select Active Student --</option>';
+
+        students.filter(s => s.status === 'ACTIVE').forEach(s => {
+          sSel.add(
+            new Option(`${s.full_name} (${s.nric})`, s.student_id)
+          );
+        });
+
+      }).adminGetStudents('');
+
+      const cSel = document.getElementById('enrClassSelect');
+
+      cSel.innerHTML =
+        '<option value="">-- Select Active Class --</option>';
+
+      cachedClasses.filter(c => c.status === 'ACTIVE').forEach(c => {
+        cSel.add(
+          new Option(`${c.class_name} - RM${c.monthly_fee}`, c.class_id)
+        );
+      });
+
+      const tbody = document.getElementById('enrollmentsTableBody');
+
+      tbody.innerHTML =
+        '<tr><td colspan="7">Loading enrollments...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(list => {
+
+          if (!list.length) {
+            tbody.innerHTML =
+              '<tr><td colspan="7">No enrollment records found.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = list.map(e => `
+            <tr>
+              <td><strong>${escapeHtml(e.student_name)}</strong></td>
+              <td>${escapeHtml(e.student_nric)}</td>
+              <td>${escapeHtml(e.class_name)}</td>
+              <td>RM ${Number(e.monthly_fee).toFixed(2)}</td>
+              <td>${escapeHtml(String(e.start_date).slice(0, 10))}</td>
+              <td>
+                <span class="badge ${e.status === 'ACTIVE' ? 'badge-paid' : 'badge-archived'}">
+                  ${e.status === 'ACTIVE' ? 'Active' : 'Archived'}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-secondary btn-sm" onclick="toggleEnrollment('${e.enrollment_id}')">
+                  ${e.status === 'ACTIVE' ? 'Terminate' : 'Activate'}
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        })
+        .withFailureHandler(err => showToast(err.message, true))
+        .adminGetEnrollments();
+    }
+
+    function submitEnrollment(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById('btnSaveEnr');
+      btn.disabled = true;
+
+      const payload = {
+        student_id: document.getElementById('enrStudentSelect').value,
+        class_id: document.getElementById('enrClassSelect').value,
+        start_date: document.getElementById('enrStartDate').value
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          showToast(res.message);
+          loadEnrollmentsView();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showToast(err.message, true);
+        })
+        .adminSaveEnrollment(payload);
+    }
+
+    function toggleEnrollment(id) {
+      google.script.run
+        .withSuccessHandler(res => {
+          showToast(res.message);
+          loadEnrollmentsView();
+        })
+        .withFailureHandler(err => showToast(err.message, true))
+        .adminSaveEnrollment({ toggle_id: id });
+    }
+
+    /* --- MONTHLY FEES --- */
+
+    function triggerGenerateFees() {
+      const f = getActiveFilters();
+
+      if (!confirm(
+        `Generate monthly fees for ${MONTH_NAMES[f.month - 1]} ${f.year}? Existing records will not be duplicated.`
+      )) return;
+
+      const btn = document.getElementById('btnGenerateFees');
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          showToast(res.message);
+          loadFees();
+          refreshDashboard();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showToast(err.message, true);
+        })
+        .adminGenerateMonthlyFees(f.year, f.month);
+    }
+
+    function loadFees() {
+      const tbody = document.getElementById('feesTableBody');
+
+      tbody.innerHTML =
+        '<tr><td colspan="7">Loading fee records...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(list => {
+
+          if (!list.length) {
+            tbody.innerHTML =
+              '<tr><td colspan="7">No fee records found for the selected month/class.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = list.map(f => `
+            <tr>
+              <td>
+                <strong>${escapeHtml(f.student_name)}</strong><br>
+                <small style="color:var(--plum-muted)">${f.student_nric}</small>
+              </td>
+              <td>${escapeHtml(f.class_name)}</td>
+              <td>${f.billing_month}/${f.billing_year}</td>
+              <td>RM ${f.charge_amount.toFixed(2)}</td>
+              <td>RM ${f.verified_paid_amount.toFixed(2)}</td>
+              <td><strong>RM ${f.balance_amount.toFixed(2)}</strong></td>
+              <td>${renderFeeStatusBadge(f.status)}</td>
+            </tr>
+          `).join('');
+        })
+        .withFailureHandler(err => showToast(err.message, true))
+        .adminGetFees(getActiveFilters());
+    }
+
+    /* --- RECEIPT VERIFICATION --- */
+
+    function loadReceipts() {
+      const status = document.getElementById('receiptStatusFilter').value;
+      const tbody = document.getElementById('receiptsTableBody');
+
+      tbody.innerHTML =
+        '<tr><td colspan="8">Loading receipts...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(resList => {
+          const list = Array.isArray(resList) ? resList : [];
+
+          if (!list.length) {
+            tbody.innerHTML =
+              '<tr><td colspan="8">No receipts found in this category.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = list.map(r => {
+
+            const submittedDate = r.submitted_at
+              ? new Date(r.submitted_at).toLocaleString('en-MY')
+              : '-';
+
+            return `
+              <tr>
+                <td><small>${escapeHtml(submittedDate)}</small></td>
+
+                <td>
+                  <strong>${escapeHtml(r.student_name)}</strong><br>
+                  <small>${escapeHtml(r.student_nric)}</small>
+                </td>
+
+                <td>
+                  ${escapeHtml(r.class_name)}<br>
+                  <small>Month: ${escapeHtml(r.billing_period)}</small>
+                </td>
+
+                <td><strong>RM ${Number(r.amount_claimed).toFixed(2)}</strong></td>
+
+                <td>${escapeHtml(r.reference_no || '-')}</td>
+
+                <td>
+                  <a href="${escapeHtml(r.drive_file_url)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+                    View Receipt
+                  </a>
+                </td>
+
+                <td>${renderReceiptStatusBadge(r.status)}</td>
+
+                <td>
+                  ${r.status === 'PENDING' ? `
+                    <div style="display:flex; gap:6px;">
+                      <button class="btn btn-mint btn-sm" onclick="verifyReceiptAction('${escapeHtml(r.receipt_id)}', 'VERIFIED')">Verify</button>
+                      <button class="btn btn-primary btn-sm" onclick="verifyReceiptAction('${escapeHtml(r.receipt_id)}', 'REJECTED')">Reject</button>
+                    </div>
+                  ` : `<small>${escapeHtml(r.admin_note || 'Completed')}</small>`}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        })
+        .withFailureHandler(err => {
+          tbody.innerHTML =
+            `<tr><td colspan="8" style="color:#9F1239;">Error: ${escapeHtml(err.message)}</td></tr>`;
+
+          showToast(err.message, true);
+        })
+        .adminGetReceipts(status);
+    }
+
+    function verifyReceiptAction(receiptId, decision) {
+      let note = '';
+
+      if (decision === 'REJECTED') {
+        note = prompt(
+          'Please enter the reason for rejecting this receipt (this will be displayed to the parent/guardian):'
+        );
+
+        if (!note || !note.trim()) return;
+
+      } else {
+
+        if (!confirm(
+          'Verify this payment receipt? The student fee balance will be updated automatically.'
+        )) return;
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          showToast(res.message);
+          loadReceipts();
+          refreshDashboard();
+        })
+        .withFailureHandler(err => showToast(err.message, true))
+        .adminVerifyReceipt(receiptId, decision, note);
+    }
+
+    /* --- CSV EXPORT, AUDIT & SETTINGS --- */
+
+    function downloadCsvReport() {
+      const btn = document.getElementById('btnExportCsv');
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+
+          const blob = new Blob(
+            [res.content],
+            { type: 'text/csv;charset=utf-8;' }
+          );
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+
+          a.href = url;
+          a.download = res.filename;
+          a.click();
+
+          URL.revokeObjectURL(url);
+
+          showToast('CSV file downloaded successfully.');
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showToast(err.message, true);
+        })
+        .adminExportReportCsv(getActiveFilters());
+    }
+
+    function loadAuditLogs() {
+      const tbody = document.getElementById('auditTableBody');
+
+      tbody.innerHTML =
+        '<tr><td colspan="5">Loading audit logs...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(logs => {
+          tbody.innerHTML = logs.map(l => `
+            <tr>
+              <td>
+                <small>${new Date(l.timestamp).toLocaleString('en-MY')}</small>
+              </td>
+
+              <td>
+                <span class="badge badge-archived">${escapeHtml(l.actor_type)}</span>
+                <small>${escapeHtml(l.actor_id)}</small>
+              </td>
+
+              <td><strong>${escapeHtml(l.action)}</strong></td>
+
+              <td><small>${escapeHtml(l.target_id)}</small></td>
+
+              <td>${escapeHtml(l.details)}</td>
+            </tr>
+          `).join('');
+        })
+        .withFailureHandler(err => showToast(err.message, true))
+        .adminGetAuditLogs(100);
+    }
+
+    function saveSettingsForm(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById('btnSaveSettings');
+      btn.disabled = true;
+
+      const obj = {
+        TUITION_CENTER_NAME: document.getElementById('setCenterName').value,
+        BANK_NAME: document.getElementById('setBankName').value,
+        BANK_ACCOUNT_NO: document.getElementById('setBankAccNo').value,
+        BANK_ACCOUNT_NAME: document.getElementById('setBankAccName').value,
+        DUITNOW_QR_FILE_ID: document.getElementById('setQrFileId').value
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          showToast(res.message);
+          refreshDashboard();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showToast(err.message, true);
+        })
+        .adminSaveSettings(obj);
+    }
+
+    /* --- HELPERS --- */
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function formatRM(num) {
+      return 'RM ' + (Number(num) || 0).toFixed(2);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function renderFeeStatusBadge(st) {
+      if (st === 'PAID')
+        return '<span class="badge badge-paid">Paid</span>';
+
+      if (st === 'PENDING_VERIFICATION')
+        return '<span class="badge badge-pending">Pending Verification</span>';
+
+      if (st === 'PARTIAL')
+        return '<span class="badge badge-pending">Partially Paid</span>';
+
+      return '<span class="badge badge-unpaid">Unpaid</span>';
+    }
+
+    function renderReceiptStatusBadge(st) {
+      if (st === 'VERIFIED')
+        return '<span class="badge badge-paid">Verified</span>';
+
+      if (st === 'REJECTED')
+        return '<span class="badge badge-unpaid">Rejected</span>';
+
+      return '<span class="badge badge-pending">Pending Review</span>';
+    }
+  </script>
+</body>
+</html>

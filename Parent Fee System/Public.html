@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parent & Guardian Portal — Tuition Fee Statement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-peach: #FFF9F5;
+      --card-white: #FFFFFF;
+      --dark-plum: #331E36;
+      --plum-muted: #6E5871;
+      --coral-red: #FF5A5F;
+      --coral-soft: #FFEBEB;
+      --border-soft: #F3E6DF;
+      --shadow-soft: 0 12px 30px -6px rgba(51, 30, 54, 0.07);
+      --grad-pink: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 100%);
+      --grad-mint: linear-gradient(135deg, #84FAB0 0%, #8FD3F4 100%);
+      --grad-peach: linear-gradient(135deg, #FFECD2 0%, #FCB69F 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-peach);
+      color: var(--dark-plum);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    h1, h2, h3, .font-heading {
+      font-family: 'Poppins', sans-serif;
+      color: var(--dark-plum);
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-white);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(243, 230, 223, 0.8);
+      margin-bottom: 20px;
+    }
+
+    /* Two-Step Authentication Gateway */
+    .auth-wrapper {
+      max-width: 440px;
+      margin: 36px auto;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .brand-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--coral-red);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 8px 20px -4px rgba(255, 90, 95, 0.45);
+    }
+
+    .step-indicator {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .step-pill {
+      flex: 1;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--border-soft);
+      transition: background 0.25s ease;
+    }
+    .step-pill.active { background: var(--coral-red); }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: #FFFDFC;
+      color: var(--dark-plum);
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--coral-red);
+      box-shadow: 0 0 0 3px rgba(255, 90, 95, 0.14);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary { background: var(--coral-red); color: #fff; width: 100%; }
+    .btn-secondary { background: var(--bg-peach); color: var(--dark-plum); border: 1px solid var(--border-soft); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .alert-error { background: #FFE4E6; color: #9F1239; border: 1px solid #FECDD3; }
+    .alert-success { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
+
+    /* Bento Grid for Parent Portal */
+    .bento-top {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .summary-card {
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+    .bg-sorbet-pink { background: var(--grad-pink); }
+    .bg-sorbet-peach { background: var(--grad-peach); }
+    .bg-sorbet-mint { background: var(--grad-mint); }
+
+    .bank-box {
+      background: var(--bg-peach);
+      border: 1px dashed var(--coral-red);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .table-responsive { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      text-align: left;
+      padding: 12px;
+      color: var(--plum-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+    td { padding: 13px 12px; border-bottom: 1px solid #FAF2EE; vertical-align: middle; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-paid { background: #DCFCE7; color: #166534; }
+    .badge-pending { background: #FEF3C7; color: #92400E; }
+    .badge-unpaid { background: #FFE4E6; color: #9F1239; }
+
+    /* Receipt Upload Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(51, 30, 54, 0.45);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-box {
+      background: var(--card-white);
+      border-radius: 24px;
+      padding: 24px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 768px) {
+      .bento-top { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SECTION 1: TWO-STEP AUTHENTICATION GATEWAY -->
+  <div id="authSection" class="auth-wrapper">
+    <div class="card">
+      <div class="brand-header">
+        <div class="brand-icon"><i data-lucide="graduation-cap" size="28"></i></div>
+        <h1 style="font-size: 20px;">Parent & Guardian Portal</h1>
+        <p style="font-size: 13px; color: var(--plum-muted); margin-top: 4px;">
+          Tuition Fee Statement & Payment Receipt Upload
+        </p>
+      </div>
+
+      <div class="step-indicator" aria-hidden="true">
+        <div class="step-pill active" id="pillStep1"></div>
+        <div class="step-pill" id="pillStep2"></div>
+      </div>
+
+      <div id="authAlert" class="alert-box alert-error" role="alert"></div>
+
+      <!-- STEP 1: CHILD'S NRIC (No server call is made at this step) -->
+      <form id="step1Form" onsubmit="proceedToStep2(event)">
+        <div class="form-group">
+          <label for="inputNric">Step 1: Child's Identity Card Number (12 Digits)</label>
+          <input type="text" id="inputNric" inputmode="numeric" maxlength="14" placeholder="Example: 090512105544" required autocomplete="off">
+          <small style="display:block; margin-top:6px; color:var(--plum-muted); font-size:12px;">
+            Enter the student's 12-digit MyKid / MyKad number.
+          </small>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          Next <i data-lucide="arrow-right" size="16"></i>
+        </button>
+      </form>
+
+      <!-- STEP 2: GUARDIAN ACCESS CODE (REQUIRED) -->
+      <form id="step2Form" onsubmit="submitGuardianAuth(event)" style="display: none;">
+        <div style="background: var(--bg-peach); padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 13px;">NRIC: <strong id="displayEnteredNric"></strong></span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="backToStep1()" style="padding: 4px 10px; font-size: 12px;">Change</button>
+        </div>
+
+        <div class="form-group">
+          <label for="inputAccessCode">Step 2: Guardian Access Code (Required)</label>
+          <input type="password" id="inputAccessCode" placeholder="Enter your 8-character access code" required autocomplete="off">
+          <small style="display:block; margin-top:6px; color:var(--plum-muted); font-size:12px;">
+            Please contact the tuition centre administrator if you have forgotten your Guardian Access Code.
+          </small>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnVerifyGuardian">
+          <i data-lucide="lock-open" size="16"></i> View Fee Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SECTION 2: PARENT FEE ACCOUNT DASHBOARD -->
+  <div id="portalSection" class="container" style="display: none;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px;">
+      <div>
+        <h1 style="font-size: 20px;" id="centerHeaderName">Parent Portal</h1>
+        <p style="font-size: 13px; color: var(--plum-muted);">Latest fee information and receipt verification</p>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-secondary btn-sm" id="btnRefreshParent" onclick="reloadParentData()">
+          <i data-lucide="refresh-cw" size="15"></i> Refresh
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="logoutParent()">
+          <i data-lucide="log-out" size="15"></i> Log Out
+        </button>
+      </div>
+    </div>
+
+    <div id="portalAlert" class="alert-box" role="status"></div>
+
+    <!-- Bento Summary Cards -->
+    <div class="bento-top">
+      <div class="summary-card bg-sorbet-pink">
+        <div style="font-size: 12px; font-weight: 600; opacity: 0.85;">STUDENT PROFILE</div>
+        <div class="font-heading" style="font-size: 18px; font-weight: 700; margin-top: 6px;" id="stuFullName">-</div>
+        <div style="font-size: 13px; margin-top: 4px;">NRIC: <span id="stuMaskedNric">-</span></div>
+        <div style="font-size: 12px; margin-top: 2px;">Guardian: <span id="stuGuardianName">-</span></div>
+      </div>
+
+      <div class="summary-card bg-sorbet-peach">
+        <div style="font-size: 12px; font-weight: 600; opacity: 0.85;">TOTAL OUTSTANDING BALANCE</div>
+        <div class="font-heading" style="font-size: 26px; font-weight: 700; margin-top: 12px;" id="totalArrearsText">RM 0.00</div>
+        <div style="font-size: 12px; margin-top: 4px;">Balance = Charges - Verified Payments</div>
+      </div>
+
+      <div class="summary-card bg-sorbet-mint">
+        <div style="font-size: 12px; font-weight: 600; opacity: 0.85;">RECEIPTS PENDING VERIFICATION</div>
+        <div class="font-heading" style="font-size: 26px; font-weight: 700; margin-top: 12px;" id="pendingCountText">0</div>
+        <div style="font-size: 12px; margin-top: 4px;">Manually reviewed by the Administrator</div>
+      </div>
+    </div>
+
+    <!-- Dynamic Bank Account Information from SETTINGS -->
+    <div class="card">
+      <h2 style="font-size: 17px; margin-bottom: 10px;">Manual Payment / DuitNow Information</h2>
+      <div class="bank-box">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+          <div>
+            <div style="font-size: 12px; color: var(--plum-muted);">Bank Name</div>
+            <strong id="bankNameDisplay">-</strong>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--plum-muted);">Account Number</div>
+            <strong style="font-size: 16px; color: var(--coral-red);" id="bankAccNoDisplay">-</strong>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--plum-muted);">Account Holder Name</div>
+            <strong id="bankAccNameDisplay">-</strong>
+          </div>
+        </div>
+        <div id="qrLinkContainer" style="margin-top: 12px; display: none;">
+          <a id="qrViewLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+            <i data-lucide="qr-code" size="15"></i> View DuitNow QR Code
+          </a>
+        </div>
+      </div>
+
+      <!-- Monthly Fee List by Class -->
+      <h2 style="font-size: 17px; margin-bottom: 12px;">Student Monthly Fee List</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Month / Year</th>
+              <th>Class</th>
+              <th>Charge (RM)</th>
+              <th>Verified Payment (RM)</th>
+              <th>Balance (RM)</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="parentFeesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Submitted Receipt History -->
+    <div class="card">
+      <h2 style="font-size: 17px; margin-bottom: 12px;">Submitted Payment Receipt History</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Submission Date</th>
+              <th>Class (Period)</th>
+              <th>Amount (RM)</th>
+              <th>Reference No.</th>
+              <th>Verification Status</th>
+              <th>Administrator's Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="parentReceiptsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT UPLOAD MODAL -->
+  <div class="modal-overlay" id="uploadModal">
+    <div class="modal-box">
+      <h3 style="margin-bottom: 6px;">Upload Payment Receipt</h3>
+      <p style="font-size: 13px; color: var(--plum-muted); margin-bottom: 16px;" id="modalFeeLabel"></p>
+
+      <div id="modalAlert" class="alert-box alert-error" role="alert"></div>
+
+      <form onsubmit="submitReceiptUpload(event)">
+        <input type="hidden" id="upFeeId">
+        <div class="form-group">
+          <label for="upAmount">Amount Paid (RM)</label>
+          <input type="number" id="upAmount" step="0.01" min="0.01" required>
+        </div>
+        <div class="form-group">
+          <label for="upDate">Bank Transaction Date</label>
+          <input type="date" id="upDate" required>
+        </div>
+        <div class="form-group">
+          <label for="upRef">Transaction Reference No. (Optional)</label>
+          <input type="text" id="upRef" placeholder="Example: IBFT12345678">
+        </div>
+        <div class="form-group">
+          <label for="upFile">Receipt Attachment (JPEG, PNG, or PDF — Maximum 5MB)</label>
+          <input type="file" id="upFile" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required>
+        </div>
+
+        <p style="font-size: 12px; color: var(--plum-muted); margin-bottom: 16px;">
+          Note: The payment status will change to <strong>Pending Verification</strong>. The outstanding fee balance will only be updated after the administrator verifies the receipt.
+        </p>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeUploadModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;" id="btnSubmitReceipt">
+            <i data-lucide="upload" size="16"></i> Submit Receipt
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let sessionCredentials = { nric: '', accessCode: '' };
+    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+
+    function showAlert(elementId, message, isError = true) {
+      const box = document.getElementById(elementId);
+      box.textContent = message;
+      box.className = 'alert-box ' + (isError ? 'alert-error' : 'alert-success');
+      box.style.display = 'block';
+    }
+
+    function hideAlert(elementId) {
+      document.getElementById(elementId).style.display = 'none';
+    }
+
+    /* Step 1 -> Step 2 (Does not reveal whether the NRIC exists) */
+    function proceedToStep2(e) {
+      e.preventDefault();
+      hideAlert('authAlert');
+      const cleanNric = document.getElementById('inputNric').value.replace(/[^0-9]/g, '');
+      if (cleanNric.length !== 12) {
+        showAlert('authAlert', 'Please enter exactly 12 digits for your child\'s Identity Card Number.', true);
+        return;
+      }
+
+      sessionCredentials.nric = cleanNric;
+      document.getElementById('displayEnteredNric').textContent = cleanNric;
+      document.getElementById('step1Form').style.display = 'none';
+      document.getElementById('step2Form').style.display = 'block';
+      document.getElementById('pillStep2').classList.add('active');
+      document.getElementById('inputAccessCode').focus();
+    }
+
+    function backToStep1() {
+      hideAlert('authAlert');
+      document.getElementById('inputAccessCode').value = '';
+      document.getElementById('step2Form').style.display = 'none';
+      document.getElementById('step1Form').style.display = 'block';
+      document.getElementById('pillStep2').classList.remove('active');
+    }
+
+    /* Step 2: Simultaneous Server Authentication */
+    function submitGuardianAuth(e) {
+      e.preventDefault();
+      hideAlert('authAlert');
+      const code = document.getElementById('inputAccessCode').value.trim();
+      if (!code) {
+        showAlert('authAlert', 'Guardian Access Code is required.', true);
+        return;
+      }
+
+      const btn = document.getElementById('btnVerifyGuardian');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      sessionCredentials.accessCode = code;
+
+      google.script.run
+        .withSuccessHandler(data => {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="lock-open" size="16"></i> View Fee Account';
+          lucide.createIcons();
+          renderParentPortal(data);
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="lock-open" size="16"></i> View Fee Account';
+          lucide.createIcons();
+          showAlert('authAlert', err.message, true);
+        })
+        .parentAuthenticateAndFetch(sessionCredentials.nric, sessionCredentials.accessCode);
+    }
+
+    function reloadParentData() {
+      const btn = document.getElementById('btnRefreshParent');
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(data => {
+          btn.disabled = false;
+          renderParentPortal(data);
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showAlert('portalAlert', err.message, true);
+        })
+        .parentAuthenticateAndFetch(sessionCredentials.nric, sessionCredentials.accessCode);
+    }
+
+    function logoutParent() {
+      sessionCredentials = { nric: '', accessCode: '' };
+      document.getElementById('inputNric').value = '';
+      document.getElementById('inputAccessCode').value = '';
+      document.getElementById('portalSection').style.display = 'none';
+      document.getElementById('authSection').style.display = 'block';
+      backToStep1();
+    }
+
+    function renderParentPortal(data) {
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('portalSection').style.display = 'block';
+
+      document.getElementById('centerHeaderName').textContent = data.bankInfo.center_name;
+      document.getElementById('stuFullName').textContent = data.student.full_name;
+      document.getElementById('stuMaskedNric').textContent = data.student.nric_masked;
+      document.getElementById('stuGuardianName').textContent = data.student.guardian_name;
+
+      // Bank information from SETTINGS
+      document.getElementById('bankNameDisplay').textContent = data.bankInfo.bank_name;
+      document.getElementById('bankAccNoDisplay').textContent = data.bankInfo.account_no;
+      document.getElementById('bankAccNameDisplay').textContent = data.bankInfo.account_name;
+
+      if (data.bankInfo.qr_file_id) {
+        document.getElementById('qrLinkContainer').style.display = 'block';
+        document.getElementById('qrViewLink').href = 'https://drive.google.com/file/d/' + encodeURIComponent(data.bankInfo.qr_file_id) + '/view';
+      } else {
+        document.getElementById('qrLinkContainer').style.display = 'none';
+      }
+
+      // Calculate total outstanding balance and pending receipts
+      let totalArrears = 0;
+      data.fees.forEach(f => { totalArrears += Math.max(0, Number(f.balance_amount)); });
+      const pendingReceipts = data.receipts.filter(r => r.status === 'PENDING').length;
+
+      document.getElementById('totalArrearsText').textContent = 'RM ' + totalArrears.toFixed(2);
+      document.getElementById('pendingCountText').textContent = pendingReceipts;
+
+      // Monthly Fee Table
+      const feesBody = document.getElementById('parentFeesBody');
+      if (!data.fees.length) {
+        feesBody.innerHTML = '<tr><td colspan="7">No monthly fee records found.</td></tr>';
+      } else {
+        feesBody.innerHTML = data.fees.map(f => `
+          <tr>
+            <td><strong>${MONTHS[f.billing_month - 1]} ${f.billing_year}</strong></td>
+            <td>${escapeHtml(f.class_name)}</td>
+            <td>RM ${f.charge_amount.toFixed(2)}</td>
+            <td>RM ${f.verified_paid_amount.toFixed(2)}</td>
+            <td><strong>RM ${f.balance_amount.toFixed(2)}</strong></td>
+            <td>${renderFeeBadge(f.status)}</td>
+            <td>
+              ${f.balance_amount > 0 ? `
+                <button class="btn btn-primary btn-sm" onclick="openUploadModal('${f.fee_id}', '${escapeHtml(f.class_name)} (${MONTHS[f.billing_month - 1]} ${f.billing_year})', ${f.balance_amount})">
+                  Upload Receipt
+                </button>
+              ` : '<span style="font-size:12px; color:var(--plum-muted);">No Outstanding Balance</span>'}
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // Receipt History Table
+      const rcpBody = document.getElementById('parentReceiptsBody');
+      if (!data.receipts.length) {
+        rcpBody.innerHTML = '<tr><td colspan="6">No payment receipts have been submitted yet.</td></tr>';
+      } else {
+        rcpBody.innerHTML = data.receipts.map(r => `
+          <tr>
+            <td><small>${new Date(r.submitted_at).toLocaleString('en-MY')}</small></td>
+            <td>${escapeHtml(r.class_name)} <small>(${r.billing_period})</small></td>
+            <td><strong>RM ${r.amount_claimed.toFixed(2)}</strong></td>
+            <td>${escapeHtml(r.reference_no || '-')}</td>
+            <td>${renderReceiptBadge(r.status)}</td>
+            <td><small>${escapeHtml(r.admin_note || '-')}</small></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function openUploadModal(feeId, label, balance) {
+      hideAlert('modalAlert');
+      document.getElementById('upFeeId').value = feeId;
+      document.getElementById('modalFeeLabel').textContent = `${label} — Current Balance: RM ${Number(balance).toFixed(2)}`;
+      document.getElementById('upAmount').value = Number(balance).toFixed(2);
+      document.getElementById('upDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('upRef').value = '';
+      document.getElementById('upFile').value = '';
+      document.getElementById('uploadModal').style.display = 'grid';
+    }
+
+    function closeUploadModal() {
+      document.getElementById('uploadModal').style.display = 'none';
+    }
+
+    function submitReceiptUpload(e) {
+      e.preventDefault();
+      hideAlert('modalAlert');
+
+      const fileInput = document.getElementById('upFile');
+      const file = fileInput.files[0];
+      if (!file) {
+        showAlert('modalAlert', 'Please select a receipt file first.', true);
+        return;
+      }
+
+      const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+      if (!allowedTypes.includes(file.type)) {
+        showAlert('modalAlert', 'Invalid file format. Only JPEG, PNG, or PDF files are accepted.', true);
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        showAlert('modalAlert', 'The file size exceeds the maximum limit of 5MB.', true);
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitReceipt');
+      btn.disabled = true;
+      btn.textContent = 'Uploading receipt...';
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const base64String = evt.target.result.split(',')[1];
+        const payload = {
+          nric: sessionCredentials.nric,
+          accessCode: sessionCredentials.accessCode,
+          fee_id: document.getElementById('upFeeId').value,
+          amount_claimed: Number(document.getElementById('upAmount').value),
+          payment_date: document.getElementById('upDate').value,
+          reference_no: document.getElementById('upRef').value,
+          file_name: file.name,
+          mime_type: file.type,
+          base64_data: base64String
+        };
+
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="upload" size="16"></i> Submit Receipt';
+            lucide.createIcons();
+            closeUploadModal();
+            showAlert('portalAlert', res.message, false);
+            reloadParentData();
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="upload" size="16"></i> Submit Receipt';
+            lucide.createIcons();
+            showAlert('modalAlert', err.message, true);
+          })
+          .parentSubmitReceipt(payload);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderFeeBadge(st) {
+      if (st === 'PAID') return '<span class="badge badge-paid">Paid</span>';
+      if (st === 'PENDING_VERIFICATION') return '<span class="badge badge-pending">Pending Verification</span>';
+      if (st === 'PARTIAL') return '<span class="badge badge-pending">Partially Paid</span>';
+      return '<span class="badge badge-unpaid">Unpaid</span>';
+    }
+
+    function renderReceiptBadge(st) {
+      if (st === 'VERIFIED') return '<span class="badge badge-paid">Verified</span>';
+      if (st === 'REJECTED') return '<span class="badge badge-unpaid">Rejected</span>';
+      return '<span class="badge badge-pending">Pending Review</span>';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
